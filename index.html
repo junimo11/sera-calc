@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sera’s Calculator</title>
+<meta name="claude:search" content="A game-like cat calculator starring Sera, a grumpy cartoon snowshoe Siamese. Tap paw-shaped buttons, watch her react when you press equals, pet her, and pick a color theme.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#ece4da;--body:#6b5047;--screen:#faf7f2;--key:#f1e9de;--op:#c9d8e2;--eq:#dcb8b4;--ink:#3a2a24}
+[data-t=purple]{--bg:#e7e1f1;--body:#75619a;--screen:#f8f6fc;--key:#ece6f6;--op:#cfc0e8;--eq:#e4c3da;--ink:#2e1a4d}
+[data-t=red]{--bg:#f6ead9;--body:#9e3438;--screen:#fffaf0;--key:#fbefdc;--op:#d8e8b8;--eq:#c2dc94;--ink:#46171a}
+[data-t=green]{--bg:#eef3e1;--body:#94b383;--screen:#fffbf2;--key:#f9f2e3;--op:#f5cdd4;--eq:#eaa6b5;--ink:#34422a}
+[data-t=pink]{--bg:#ffe6ee;--body:#ee9ab5;--screen:#fffafb;--key:#ffe4ec;--op:#ffc3d5;--eq:#bfe0f5;--ink:#5a2338}
+*{box-sizing:inherit;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:900 1rem Nunito,system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:8px;touch-action:manipulation}
+main{width:min(100%,360px)}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font:900 1.2rem Nunito,system-ui,sans-serif}
+header h1{position:relative;width:190px;height:51px;line-height:52px;padding-left:16px;margin-left:-8px;font-size:.85rem;color:#fff;white-space:nowrap}
+header h1 svg{position:absolute;left:0;top:0;width:190px;height:51px}
+header h1 span{position:relative}
+#cat{outline:none}
+.pow{position:fixed;width:70px;height:70px;margin:-35px;pointer-events:none;z-index:4;fill:none;stroke:var(--body);stroke-width:5;stroke-linecap:round;animation:pow .6s ease-out forwards}
+@keyframes pow{from{transform:scale(.3)}60%{opacity:1}to{transform:scale(1.25) rotate(12deg);opacity:0}}
+header button{display:grid;place-items:center;width:44px;height:44px;flex:none;background:var(--screen);color:var(--body);border:0;border-radius:50%}
+#stage{position:relative;height:190px;margin-bottom:-22px;text-align:center;z-index:2;pointer-events:none}
+#cat{height:100%;pointer-events:auto;cursor:pointer;transform-origin:50% 100%}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#calc{position:relative;background:var(--body);border-radius:34px;padding:28px 14px 16px}
+#calc:before,#calc:after{content:"";position:absolute;top:-38px;width:76px;height:64px;background:var(--body);clip-path:polygon(10% 0,100% 80%,0 100%)}
+#calc:before{left:6px}#calc:after{right:6px;transform:scaleX(-1)}
+#screen{background:var(--screen);border-radius:18px;padding:8px 14px;text-align:right;margin-bottom:10px;overflow:hidden}
+#expr{height:1.3em;font-size:.85rem;opacity:.65;white-space:nowrap;direction:rtl}
+#out{font-size:2.3rem;white-space:nowrap}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.k{border:0;background:var(--key);padding:0;height:54px;border-radius:19px;cursor:pointer;color:var(--ink);font:700 1.3rem Nunito,sans-serif;transition:transform .12s}
+.op{background:var(--op)}.eq{background:var(--eq)}
+.k:active{transform:scale(.88)}
+button:focus-visible{outline:3px solid var(--ink)}
+#set{position:fixed;left:0;right:0;bottom:0;background:var(--screen);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -6px 30px #0005}
+#set[hidden]{display:none}
+#set button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:14px;border:3px solid transparent;font:inherit;background:var(--key);color:var(--ink)}
+#set [data-pick]{background:var(--c);color:var(--f)}
+#set [aria-pressed=true]{border-color:var(--ink)}
+.fx{position:fixed;pointer-events:none;font-size:1.4rem;z-index:4;animation:up 1s forwards}
+@keyframes up{to{transform:translateY(-90px) rotate(25deg);opacity:0}}
+#tail{transform-origin:135px 150px;animation:tail 6s ease-in-out infinite}
+@keyframes tail{50%{transform:rotate(12deg)}}
+.lid{transition:transform .25s}
+.pupils ellipse{transform-box:fill-box;transform-origin:center;animation:hunt 4s ease-in-out infinite}
+@keyframes hunt{0%,50%,100%{transform:scale(1)}62%,85%{transform:scale(2.8,1.15)}}
+.blink .lid,.slow .lid,.sleepy .lid{transform:translateY(13px)}
+.slow .lid{transition-duration:.8s}
+.wide .lid{transform:translateY(-9px)}
+.glare .lid{transform:translateY(5px)}
+#tongue,#angry{opacity:0}
+#arm{transform-origin:68px 130px}
+.blep #tongue,.angry #angry{opacity:1}
+.pounce{animation:pounce .9s}
+@keyframes pounce{30%{transform:scale(1.1,.85)}60%{transform:translateY(-28px) scale(.95,1.08)}}
+.angry{animation:shake .15s 6}
+@keyframes shake{50%{transform:translateX(7px) rotate(2deg)}}
+.tilt #head{transform:rotate(16deg)}
+#head{transform-origin:100px 105px;transition:transform .35s}
+.bonk #arm{animation:swat .9s ease-in-out}
+@keyframes swat{25%,55%{transform:rotate(115deg)}40%,70%{transform:rotate(60deg)}}
+.swish #tail{animation:tail .25s 6}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<header><h1><svg viewBox="0 0 208 56" overflow="visible" aria-hidden="true"><path d="M0 11H158V47H0Z" fill="#4a2e25"/><g fill="#fff"><circle cx="182" cy="14" r="10"/><circle cx="192" cy="29" r="10"/><circle cx="182" cy="44" r="10"/><ellipse cx="167" cy="29" rx="23" ry="22"/></g><g fill="#5a382c"><circle cx="184" cy="14" r="4.5"/><circle cx="193" cy="29" r="4.5"/><circle cx="184" cy="44" r="4.5"/><ellipse cx="166" cy="29" rx="9" ry="11"/></g><path d="M189 6Q200 2 205 14Q198 9 192 12ZM200 24Q212 22 215 36Q209 29 201 31ZM189 52Q200 56 205 44Q198 49 192 46Z" fill="#f4ecdc" stroke="#7d6455" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Sera’s Calculator</span></h1><button id="open" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="4" stroke-dasharray="3.5 3.57"/><circle cx="12" cy="12" r="5.5" stroke-width="4"/></svg></button></header>
+<div id="stage">
+<div id="say" aria-live="polite">What. Do your math.</div>
+<svg id="cat" viewBox="0 0 200 180" role="button" tabindex="0" aria-label="Pet Sera">
+<path id="tail" d="M135 160C185 170 190 130 170 108" fill="none" stroke="#3d2620" stroke-width="17" stroke-linecap="round"/>
+<ellipse cx="100" cy="142" rx="52" ry="40" fill="#d9c6ae"/>
+<path d="M72 105Q100 95 128 105Q132 150 100 165Q68 150 72 105" fill="#fbf7f0"/>
+<path d="M132 130V168" stroke="#4a2e25" stroke-width="18" stroke-linecap="round"/><ellipse cx="132" cy="170" rx="14" ry="9" fill="#fff"/><path d="M126 172v6M132 173v6M138 172v6" stroke="#4a2e25" stroke-width="1.6" stroke-linecap="round"/>
+<g id="arm"><path d="M68 130V168" stroke="#4a2e25" stroke-width="18" stroke-linecap="round"/><ellipse cx="68" cy="170" rx="14" ry="9" fill="#fff"/><path d="M62 172v6M68 173v6M74 172v6" stroke="#4a2e25" stroke-width="1.6" stroke-linecap="round"/></g>
+<g id="head">
+<path d="M50 60L40 4L86 29ZM150 60L160 4L114 29Z" fill="#3d2620"/>
+<path d="M54 42L48 17L72 31ZM146 42L152 17L128 31Z" fill="#80565a"/>
+<ellipse cx="100" cy="72" rx="58" ry="49" fill="#d9c6ae"/>
+<path d="M100 32C90 48 50 45 49 76C50 102 76 106 100 92C124 106 150 102 151 76C150 45 110 48 100 32" fill="#5a382c"/>
+<path d="M57 64Q76 55 90 75Q68 86 57 64ZM143 64Q124 55 110 75Q132 86 143 64Z" fill="#86c4ee" stroke="#160c0a" stroke-width="2"/>
+<g class="pupils" fill="#160c0a"><ellipse cx="76" cy="72" rx="2.6" ry="7"/><ellipse cx="124" cy="72" rx="2.6" ry="7"/></g>
+<clipPath id="eyes"><path d="M55 63Q76 52 92 76Q68 89 55 63ZM145 63Q124 52 108 76Q132 89 145 63Z"/></clipPath>
+<g clip-path="url(#eyes)"><g class="lid" fill="#4a2c22" stroke="#160c0a" stroke-width="2.5"><path d="M54 45H94V73L54 59Z"/><path d="M146 45H106V73L146 59Z"/></g></g>
+<path d="M100 42Q103 68 117 86Q138 98 118 110Q100 118 82 110Q62 98 83 86Q97 68 100 42" fill="#fbf7f0"/>
+<ellipse cx="100" cy="110" rx="9" ry="5" fill="#c2a48a"/>
+<path d="M100 99C78 86 93 79 100 87C107 79 122 86 100 99" fill="#33201d"/>
+<ellipse cx="102" cy="89" rx="4" ry="3" fill="#e58f9b"/>
+<path d="M100 99V104M89 110Q95 102 100 103Q105 102 111 110" fill="none" stroke="#33201d" stroke-width="2" stroke-linecap="round"/>
+<path id="tongue" d="M93 105Q100 121 107 105Z" fill="#ee8c9c"/>
+<path d="M80 96L30 88M80 101L32 104M120 96L170 88M120 101L168 104" stroke="#fff" stroke-width="1.3"/>
+<path id="angry" d="M150 25l7 8-8 7M170 25l-7 8 8 7" fill="none" stroke="#d62c3a" stroke-width="4"/>
+</g>
+</svg></div>
+<section id="calc"><div id="screen"><div id="expr"></div><div id="out" aria-live="polite">0</div></div><div id="keys"></div></section>
+</main>
+<div id="set" hidden><h1>Settings</h1>
+<div id="themes"></div><button id="sound" aria-pressed="false"></button><button id="close">Done</button></div>
+<script>
+const $=id=>document.getElementById(id),cat=$('cat');
+const load=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let tokens=[],cur='0',done=false,timer,sound=load('snd','on')==='on',audio,last=-1;
+function meow(a,b,d){if(!sound)return;try{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start();o.stop(t+d)}catch(e){}}
+function react(cls,text,hold=1800){clearTimeout(timer);cat.setAttribute('class','');void cat.getBoundingClientRect();cat.setAttribute('class',cls);$('say').textContent=text;timer=setTimeout(()=>{cat.setAttribute('class','');nap()},hold)}
+function nap(){timer=setTimeout(()=>{cat.setAttribute('class','sleepy');$('say').textContent='Zzz…'},12000)}
+function burst(el,s){const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='fx';p.textContent=s;p.style.left=r.left+r.width/3+'px';p.style.top=r.top+'px';document.body.append(p);setTimeout(()=>p.remove(),1000)}
+const moods=[['glare','Hmph. Obviously.',500,300],['slow','Fine. I love you. Slightly.',600,800],['pounce','Got it! *pounce*',500,1000],['blep','Blep.',800,600],['bonk','*bonks the answer*',300,150],['swish','You needed help with THAT?',450,250],['wide','Big number?!',700,1100]];
+const fmt=n=>String(+n.toPrecision(12));
+function solve(t){const s=[+t[0]];for(let i=1;i<t.length;i+=2){const o=t[i],n=+t[i+1];if(o==='×')s.push(s.pop()*n);else if(o==='÷')s.push(s.pop()/n);else s.push(o==='−'?-n:n)}return s.reduce((a,b)=>a+b)}
+function press(k){
+if(/^[0-9.]$/.test(k)){if(done||cur==='Nope'){cur='0';done=false}if(k==='.'){if(!cur.includes('.'))cur=(cur||'0')+'.'}else if(cur.replace(/\D/g,'').length<12)cur=cur==='0'?k:cur+k;meow(700,900,.07)}
+else if(cur==='Nope'&&k!=='C'){cur='0';tokens=[]}
+else if('+−×÷'.includes(k)){if(cur!=='')tokens.push(cur,k);else if(tokens.length)tokens[tokens.length-1]=k;cur='';done=false;meow(500,700,.09)}
+else if(k==='C'){tokens=[];cur='0';done=false;react('tilt','All gone. Like my patience.')}
+else if(k==='⌫'){cur=done?'0':cur.slice(0,-1)||'0';done=false}
+else if(k==='±'){if(+cur)cur=cur.startsWith('-')?cur.slice(1):'-'+cur}
+else if(k==='%'){if(cur!=='')cur=fmt(cur/100)}
+else if(k==='='){const t=cur===''?tokens.slice(0,-1):[...tokens,cur];const r=solve(t),shown=t.join(' ')+' =';tokens=[];done=true;
+if(!isFinite(r)){cur='Nope';react('angry glare','DIVIDE BY ZERO?! Hisss!');meow(900,120,.6)}
+else{cur=fmt(r);let i;do{i=Math.random()*moods.length|0}while(i===last);last=i;const m=moods[i];react(m[0],m[1]);meow(m[2],m[3],.35);burst($('screen'),'🐾')}
+draw(shown);return}
+draw(tokens.join(' '))}
+function draw(e){$('expr').textContent='\u200e'+e;const v=cur===''?tokens[tokens.length-2]:cur;$('out').textContent=v;$('out').style.fontSize=v.length>11?'1.6rem':'2.3rem'}
+const paw='<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="66" rx="40" ry="32"/><ellipse cx="14" cy="31" rx="12" ry="15"/><ellipse cx="37" cy="17" rx="12" ry="15"/><ellipse cx="63" cy="17" rx="12" ry="15"/><ellipse cx="86" cy="31" rx="12" ry="15"/></svg>';
+['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','='].forEach(k=>{const b=document.createElement('button');b.className='k'+('÷×−+C⌫%'.includes(k)?' op':k==='='?' eq':'');b.textContent=k;b.setAttribute('aria-label',{'⌫':'Delete','C':'Clear','±':'Plus or minus'}[k]||k);b.onclick=()=>press(k);$('keys').append(b)});
+[['sera','Sera','#4a2e25','#fff'],['purple','Purple','#53337f','#fff'],['red','Red','#9e1f2b','#fff'],['green','Light green','#b5e39f','#1f3d1a'],['pink','Light pink','#ffc3d5','#5a2338']].forEach(([id,name,c,f])=>{const b=document.createElement('button');b.textContent=name;b.dataset.pick=id;b.style.cssText=`--c:${c};--f:${f}`;b.onclick=()=>theme(id);$('themes').append(b)});
+function theme(id){document.documentElement.dataset.t=id;save('theme',id);document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pick===id))}
+function snd(){$('sound').textContent='Sounds: '+(sound?'on':'off');$('sound').setAttribute('aria-pressed',sound)}
+$('sound').onclick=()=>{sound=!sound;save('snd',sound?'on':'off');snd()};
+$('open').onclick=()=>$('set').hidden=false;$('close').onclick=()=>$('set').hidden=true;
+const pets=[['glare','Don’t touch me.'],['bonk','*swat*'],['slow','…one more. Only one.'],['swish','Excuse you.']];
+function pow(e){const r=cat.getBoundingClientRect(),d=document.createElement('div');d.innerHTML='<svg class="pow" viewBox="0 0 70 70"><path d="M35 4v12M35 54v12M4 35h12M54 35h12M13 13l8 8M49 49l8 8M57 13l-8 8M21 49l-8 8"/><path d="M35 45C15 32 27 20 35 29C43 20 55 32 35 45" fill="var(--eq)" stroke-width="3"/></svg>';const s=d.firstChild;s.style.left=(e&&e.clientX||r.left+r.width/2)+'px';s.style.top=(e&&e.clientY||r.top+r.height/2)+'px';document.body.append(s);setTimeout(()=>s.remove(),600)}
+cat.onclick=e=>{const p=pets[Math.random()*pets.length|0];react(...p);meow(400,250,.3);pow(e)};
+cat.onkeydown=e=>{if(e.key==='Enter')cat.onclick()};
+addEventListener('keydown',e=>{const k={'*':'×','/':'÷','-':'−',Enter:'=',Backspace:'⌫',Escape:'C'}[e.key]||e.key;if(/^([0-9.+=%C⌫×÷−])$/.test(k)&&!(e.key==='Enter'&&e.target!==document.body)){e.preventDefault();press(k)}});
+setInterval(()=>{if(!cat.getAttribute('class')){cat.setAttribute('class','blink');setTimeout(()=>{if(cat.getAttribute('class')==='blink')cat.setAttribute('class','')},180)}},4000);
+theme(load('theme','sera'));snd();nap();
+</script></body></html>
