@@ -69,6 +69,10 @@ button:focus-visible{outline:3px solid var(--ink)}
 @keyframes swat{25%,55%{transform:rotate(115deg)}40%,70%{transform:rotate(60deg)}}
 .swish #tail{animation:tail .25s 6}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{place-items:stretch center;min-height:100dvh}
+main{display:flex;flex-direction:column}
+#stage{flex:none;margin-top:auto}
+#calc{margin-bottom:auto}
 </style></head><body>
 <main>
 <header><h1><svg viewBox="0 0 208 56" overflow="visible" aria-hidden="true"><path d="M0 11H158V47H0Z" fill="#4a2e25"/><g fill="#fff"><circle cx="182" cy="14" r="10"/><circle cx="192" cy="29" r="10"/><circle cx="182" cy="44" r="10"/><ellipse cx="167" cy="29" rx="23" ry="22"/></g><g fill="#5a382c"><circle cx="184" cy="14" r="4.5"/><circle cx="193" cy="29" r="4.5"/><circle cx="184" cy="44" r="4.5"/><ellipse cx="166" cy="29" rx="9" ry="11"/></g><path d="M189 6Q200 2 205 14Q198 9 192 12ZM200 24Q212 22 215 36Q209 29 201 31ZM189 52Q200 56 205 44Q198 49 192 46Z" fill="#f4ecdc" stroke="#7d6455" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Sera’s Calculator</span></h1><button id="open" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="4" stroke-dasharray="3.5 3.57"/><circle cx="12" cy="12" r="5.5" stroke-width="4"/></svg></button></header>
@@ -108,7 +112,7 @@ const $=id=>document.getElementById(id),cat=$('cat');
 const load=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let tokens=[],cur='0',done=false,timer,sound=load('snd','on')==='on',audio,last=-1;
-function meow(a,b,d){if(!sound)return;try{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start();o.stop(t+d)}catch(e){}}
+function meow(a,b,d){if(!sound)return;try{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+d*.6);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start();o.stop(t+d)}catch(e){}}
 function react(cls,text,hold=1800){clearTimeout(timer);cat.setAttribute('class','');void cat.getBoundingClientRect();cat.setAttribute('class',cls);$('say').textContent=text;timer=setTimeout(()=>{cat.setAttribute('class','');nap()},hold)}
 function nap(){timer=setTimeout(()=>{cat.setAttribute('class','sleepy');$('say').textContent='Zzz…'},12000)}
 function burst(el,s){const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='fx';p.textContent=s;p.style.left=r.left+r.width/3+'px';p.style.top=r.top+'px';document.body.append(p);setTimeout(()=>p.remove(),1000)}
