@@ -40,9 +40,7 @@ header button{display:grid;place-items:center;width:44px;height:44px;flex:none;b
 .op{background:var(--op)}.eq{background:var(--eq)}
 .k:active{transform:scale(.88)}
 button:focus-visible{outline:3px solid var(--ink)}
-#set{position:fixed;left:0;right:0;bottom:0;background:var(--screen);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -6px 30px #0005}
-#set[hidden]{display:none}
-#set button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:14px;border:3px solid transparent;font:inherit;background:var(--key);color:var(--ink)}
+#themes button,#sound{display:block;width:100%;margin-top:8px;padding:11px;border-radius:14px;border:3px solid transparent;font:inherit;background:var(--key);color:var(--ink)}
 #set [data-pick]{background:var(--c);color:var(--f)}
 #set [aria-pressed=true]{border-color:var(--ink)}
 .fx{position:fixed;pointer-events:none;font-size:1.4rem;z-index:4;animation:up 1s forwards}
@@ -73,9 +71,26 @@ body{place-items:stretch center;min-height:100dvh}
 main{display:flex;flex-direction:column}
 #stage{flex:none;margin-top:auto}
 #calc{margin-bottom:auto}
+.page{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,calc(50% - 180px)) 10px;opacity:0;visibility:hidden;transform:translateY(36px) scale(.93);transition:opacity .3s,transform .45s cubic-bezier(.32,.72,0,1),visibility .45s}
+.page.on{opacity:1;visibility:visible;transform:none}
+.bar{display:flex;align-items:center;gap:10px}
+.bar h1{flex:1}
+.ic,#clear{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;min-width:44px;border:0;border-radius:22px;background:var(--screen);color:var(--body);font:900 .9rem Nunito,sans-serif}
+#clear{padding:0 14px}
+#set [data-pick],#sound{flex:none}
+#list{list-style:none;padding:0;margin-top:12px}
+#list li{background:var(--screen);border-radius:18px;padding:9px 14px;margin-bottom:8px;text-align:right;overflow-wrap:anywhere;animation:in .45s cubic-bezier(.32,.72,0,1) backwards}
+#list small{display:block;opacity:.65;font-size:.85rem}
+.buddy{flex:1 0 180px;display:flex;align-items:flex-end;justify-content:center;margin-top:12px}
+.buddy svg{height:180px;max-width:100%}
+.empty{text-align:center;margin-top:24px}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+body,#calc,#screen,.k,header button,#themes button,#sound{transition:background-color .4s,color .4s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+button:active{transform:scale(.9)}
+#out.bump{animation:in .3s cubic-bezier(.32,.72,0,1)}
 </style></head><body>
 <main>
-<header><h1><svg viewBox="0 0 208 56" overflow="visible" aria-hidden="true"><path d="M0 11H158V47H0Z" fill="#4a2e25"/><g fill="#fff"><circle cx="182" cy="14" r="10"/><circle cx="192" cy="29" r="10"/><circle cx="182" cy="44" r="10"/><ellipse cx="167" cy="29" rx="23" ry="22"/></g><g fill="#5a382c"><circle cx="184" cy="14" r="4.5"/><circle cx="193" cy="29" r="4.5"/><circle cx="184" cy="44" r="4.5"/><ellipse cx="166" cy="29" rx="9" ry="11"/></g><path d="M189 6Q200 2 205 14Q198 9 192 12ZM200 24Q212 22 215 36Q209 29 201 31ZM189 52Q200 56 205 44Q198 49 192 46Z" fill="#f4ecdc" stroke="#7d6455" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Sera’s Calculator</span></h1><button id="open" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="4" stroke-dasharray="3.5 3.57"/><circle cx="12" cy="12" r="5.5" stroke-width="4"/></svg></button></header>
+<header><h1><svg viewBox="0 0 208 56" overflow="visible" aria-hidden="true"><path d="M0 11H158V47H0Z" fill="#4a2e25"/><g fill="#fff"><circle cx="182" cy="14" r="10"/><circle cx="192" cy="29" r="10"/><circle cx="182" cy="44" r="10"/><ellipse cx="167" cy="29" rx="23" ry="22"/></g><g fill="#5a382c"><circle cx="184" cy="14" r="4.5"/><circle cx="193" cy="29" r="4.5"/><circle cx="184" cy="44" r="4.5"/><ellipse cx="166" cy="29" rx="9" ry="11"/></g><path d="M189 6Q200 2 205 14Q198 9 192 12ZM200 24Q212 22 215 36Q209 29 201 31ZM189 52Q200 56 205 44Q198 49 192 46Z" fill="#f4ecdc" stroke="#7d6455" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Sera’s Calculator</span></h1><div style="display:flex;gap:8px"><button id="hopen" aria-label="History"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></button><button id="open" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="4" stroke-dasharray="3.5 3.57"/><circle cx="12" cy="12" r="5.5" stroke-width="4"/></svg></button></div></header>
 <div id="stage">
 <div id="say" aria-live="polite">What. Do your math.</div>
 <svg id="cat" viewBox="0 0 200 180" role="button" tabindex="0" aria-label="Pet Sera">
@@ -105,8 +120,8 @@ main{display:flex;flex-direction:column}
 </svg></div>
 <section id="calc"><div id="screen"><div id="expr"></div><div id="out" aria-live="polite">0</div></div><div id="keys"></div></section>
 </main>
-<div id="set" hidden><h1>Settings</h1>
-<div id="themes"></div><button id="sound" aria-pressed="false"></button><button id="close">Done</button></div>
+<div id="set" class="page"><div class="bar"><button class="ic back" aria-label="Back to calculator"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Settings</h1></div><div id="themes"></div><button id="sound" aria-pressed="false"></button><div class="buddy"></div></div>
+<div id="hist" class="page"><div class="bar"><button class="ic back" aria-label="Back to calculator"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>History</h1><button id="clear"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><span>Delete all</span></button></div><ul id="list"></ul><div class="buddy"></div></div>
 <script>
 const $=id=>document.getElementById(id),cat=$('cat');
 const load=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
@@ -130,7 +145,7 @@ else if(k==='%'){if(cur!=='')cur=fmt(cur/100)}
 else if(k==='='){const t=cur===''?tokens.slice(0,-1):[...tokens,cur];const r=solve(t),shown=t.join(' ')+' =';tokens=[];done=true;
 if(!isFinite(r)){cur='Nope';react('angry glare','DIVIDE BY ZERO?! Hisss!');meow(900,120,.6)}
 else{cur=fmt(r);let i;do{i=Math.random()*moods.length|0}while(i===last);last=i;const m=moods[i];react(m[0],m[1]);meow(m[2],m[3],.35);burst($('screen'),'🐾')}
-draw(shown);return}
+if(isFinite(r)&&t.length>1){log=[[shown,cur],...log].slice(0,100);save('log',JSON.stringify(log))}draw(shown);$('out').classList.remove('bump');void $('out').offsetWidth;$('out').classList.add('bump');return}
 draw(tokens.join(' '))}
 function draw(e){$('expr').textContent='\u200e'+e;const v=cur===''?tokens[tokens.length-2]:cur;$('out').textContent=v;$('out').style.fontSize=v.length>11?'1.6rem':'2.3rem'}
 const paw='<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="66" rx="40" ry="32"/><ellipse cx="14" cy="31" rx="12" ry="15"/><ellipse cx="37" cy="17" rx="12" ry="15"/><ellipse cx="63" cy="17" rx="12" ry="15"/><ellipse cx="86" cy="31" rx="12" ry="15"/></svg>';
@@ -139,7 +154,15 @@ const paw='<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="66
 function theme(id){document.documentElement.dataset.t=id;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();save('theme',id);document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pick===id))}
 function snd(){$('sound').textContent='Sounds: '+(sound?'on':'off');$('sound').setAttribute('aria-pressed',sound)}
 $('sound').onclick=()=>{sound=!sound;save('snd',sound?'on':'off');snd()};
-$('open').onclick=()=>$('set').hidden=false;$('close').onclick=()=>$('set').hidden=true;
+let log=[],armed=false;try{log=JSON.parse(load('log','[]'))}catch(e){}
+document.querySelectorAll('.buddy').forEach(d=>{const c=$('cat').cloneNode(true);c.removeAttribute('id');c.removeAttribute('class');c.removeAttribute('tabindex');c.removeAttribute('role');c.setAttribute('aria-hidden','true');d.append(c)});
+function list(){const u=$('list');u.textContent='';armed=false;$('clear').lastChild.textContent='Delete all';$('clear').hidden=!log.length;if(!log.length){const m=document.createElement('p');m.className='empty';m.textContent='No calculations yet.';u.append(m)}log.forEach(([e,r],i)=>{const li=document.createElement('li'),s=document.createElement('small'),b=document.createElement('b');s.textContent=e;b.textContent=r;li.style.animationDelay=Math.min(i,8)*40+'ms';li.append(s,b);u.append(li)})}
+const shut=()=>document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+function show(id){$(id).scrollTop=0;$(id).classList.add('on');window.history.pushState({p:id},'')}
+addEventListener('popstate',shut);
+$('open').onclick=()=>show('set');$('hopen').onclick=()=>{list();show('hist')};
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{shut();if(window.history.state&&window.history.state.p)window.history.back()});
+$('clear').onclick=()=>{if(!armed){armed=true;$('clear').lastChild.textContent='Tap to confirm';return}log=[];save('log','[]');list()};
 const pets=[['glare','Don’t touch me.'],['bonk','*swat*'],['slow','…one more. Only one.'],['swish','Excuse you.']];
 function pow(e){const r=cat.getBoundingClientRect(),d=document.createElement('div');d.innerHTML='<svg class="pow" viewBox="0 0 70 70"><path d="M35 4v12M35 54v12M4 35h12M54 35h12M13 13l8 8M49 49l8 8M57 13l-8 8M21 49l-8 8"/><path d="M35 45C15 32 27 20 35 29C43 20 55 32 35 45" fill="var(--eq)" stroke-width="3"/></svg>';const s=d.firstChild;s.style.left=(e&&e.clientX||r.left+r.width/2)+'px';s.style.top=(e&&e.clientY||r.top+r.height/2)+'px';document.body.append(s);setTimeout(()=>s.remove(),600)}
 cat.onclick=e=>{const p=pets[Math.random()*pets.length|0];react(...p);meow(400,250,.3);pow(e)};
